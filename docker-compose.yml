@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+  # Streamlit 앱
+  qr-streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qr-streamlit
+    command: streamlit run src/gui/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"
+    environment:
+      - PORT=8501
+    volumes:
+      - ./src:/app/src
+    restart: unless-stopped
+    networks:
+      - qr-reader-network
+
+  # Gradio 앱
+  qr-gradio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qr-gradio
+    command: python src/gui/gradio_app.py
+    ports:
+      - "7860:7860"
+    environment:
+      - PORT=7860
+    volumes:
+      - ./src:/app/src
+    restart: unless-stopped
+    networks:
+      - qr-reader-network
+
+  # Dash 앱
+  qr-dash:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qr-dash
+    command: python src/gui/dash_app.py
+    ports:
+      - "8050:8050"
+    environment:
+      - PORT=8050
+    volumes:
+      - ./src:/app/src
+    restart: unless-stopped
+    networks:
+      - qr-reader-network
+
+networks:
+  qr-reader-network:
+    driver: bridge
+
