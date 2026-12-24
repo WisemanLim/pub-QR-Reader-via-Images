@@ -25,5 +25,5 @@ COPY src/ ./src/
 EXPOSE 8501 7860 8050
 
 # 기본 명령어 (docker-compose에서 오버라이드됨)
-CMD ["python", "src/gui/streamlit_app.py"]
+CMD ["streamlit", "run", "src/gui/streamlit_app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
 

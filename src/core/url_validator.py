@@ -7,7 +7,7 @@ from typing import List
 
 def is_valid_url(text: str) -> bool:
     """
-    문자열이 유효한 URL인지 검증
+    문자열이 유효한 http/https URL인지 검증 (file://, 앱 스킴 등은 거부)
     
     Args:
         text: 검증할 문자열
@@ -17,8 +17,9 @@ def is_valid_url(text: str) -> bool:
     """
     try:
         result = urlparse(text)
-        # scheme와 netloc가 모두 있어야 유효한 URL
-        return all([result.scheme, result.netloc])
+        if any(ch.isspace() or not ch.isprintable() for ch in text):
+            return False
+        return result.scheme in ("http", "https") and bool(result.hostname)
     except Exception:
         return False
 

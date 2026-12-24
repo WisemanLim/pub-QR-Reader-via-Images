@@ -6,7 +6,7 @@
 
 - 📸 **이미지 파일 업로드**: PNG, JPG, WEBP, HEIC 등 다양한 형식 지원
 - 🔍 **QR 코드 자동 인식**: 업로드된 이미지에서 QR 코드 자동 감지 및 디코딩
-- 🔗 **URL 자동 열기**: QR 코드에서 URL을 감지하면 브라우저에서 자동으로 열기
+- 🔗 **URL 열기**: QR 코드에서 http/https URL을 감지하면 링크로 표시 (Gradio/Dash를 로컬에서 직접 실행한 경우 자동으로 열기)
 - 🎨 **다중 GUI 지원**: Streamlit, Gradio, Dash 중 선택 가능
 - 🐳 **Docker 지원**: Docker Compose로 간편하게 실행
 
@@ -159,7 +159,7 @@ export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"  # Apple Silicon
 # 또는
 export DYLD_LIBRARY_PATH="/usr/local/lib:$DYLD_LIBRARY_PATH"     # Intel Mac
 
-streamlit run src/gui/streamlit_app.py --server.port 8501
+streamlit run src/gui/streamlit_app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 **Gradio 실행:**
@@ -173,7 +173,7 @@ export DYLD_LIBRARY_PATH="/usr/local/lib:$DYLD_LIBRARY_PATH"     # Intel Mac
 PORT=7860 python src/gui/gradio_app.py
 
 # 또는 uvicorn 직접 실행
-uvicorn src.gui.gradio_app:fastapi_app --host 0.0.0.0 --port 7860
+uvicorn src.gui.gradio_app:fastapi_app --host 127.0.0.1 --port 7860
 ```
 
 **Dash 실행:**
@@ -187,7 +187,7 @@ export DYLD_LIBRARY_PATH="/usr/local/lib:$DYLD_LIBRARY_PATH"     # Intel Mac
 PORT=8050 python src/gui/dash_app.py
 
 # 또는 uvicorn 직접 실행
-uvicorn src.gui.dash_app:fastapi_app --host 0.0.0.0 --port 8050
+uvicorn src.gui.dash_app:fastapi_app --host 127.0.0.1 --port 8050
 ```
 
 **참고**: Linux/Windows에서는 환경변수 설정 없이 바로 실행 가능합니다.
@@ -206,14 +206,14 @@ uvicorn src.gui.dash_app:fastapi_app --host 0.0.0.0 --port 8050
 
 1. 브라우저에서 http://localhost:7860 접속
 2. "QR 이미지 업로드" 영역에 이미지 드래그 앤 드롭 또는 클릭하여 선택
-3. 자동으로 QR 코드 분석 및 URL 열기
+3. 자동으로 QR 코드 분석 후 URL 링크 표시 (로컬에서 직접 실행한 경우 자동으로 열림)
 4. 결과는 텍스트박스에 표시됨
 
 ### Dash 앱 사용법
 
 1. 브라우저에서 http://localhost:8050 접속
 2. "QR 이미지 드래그&드롭 또는 파일 선택" 영역에 이미지 업로드
-3. 자동으로 QR 코드 분석 및 URL 열기
+3. 자동으로 QR 코드 분석 후 URL 링크 표시 (로컬에서 직접 실행한 경우 자동으로 열림)
 4. 결과는 카드 형태로 표시됨
 
 ## 포트 변경
@@ -226,14 +226,14 @@ uvicorn src.gui.dash_app:fastapi_app --host 0.0.0.0 --port 8050
 services:
   qr-streamlit:
     ports:
-      - "원하는포트:8501"  # 예: "9001:8501"
+      - "127.0.0.1:원하는포트:8501"  # 예: "127.0.0.1:9001:8501"
 ```
 
 ### 로컬 실행 시
 
 **Streamlit:**
 ```bash
-streamlit run src/gui/streamlit_app.py --server.port 원하는포트
+streamlit run src/gui/streamlit_app.py --server.address 127.0.0.1 --server.port 원하는포트
 ```
 
 **Gradio/Dash:**
@@ -241,6 +241,14 @@ streamlit run src/gui/streamlit_app.py --server.port 원하는포트
 PORT=원하는포트 python src/gui/gradio_app.py
 PORT=원하는포트 python src/gui/dash_app.py
 ```
+
+## 바인드 주소
+
+모든 앱은 기본적으로 `127.0.0.1`에서만 접속할 수 있습니다. 앱에 인증이 없으므로 신뢰할 수 있는 네트워크에서만 외부에 공개하세요:
+
+- Gradio/Dash: `HOST=0.0.0.0 python src/gui/gradio_app.py` (서버측 브라우저 자동 열기는 비활성화되고 링크만 표시)
+- Streamlit: `--server.address 0.0.0.0`
+- Docker Compose: `ports`에서 `127.0.0.1:` 제거
 
 ## 프로젝트 구조
 
@@ -307,11 +315,11 @@ source ~/.zshrc
 ```bash
 # Apple Silicon Mac (M1/M2)
 export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"
-streamlit run src/gui/streamlit_app.py --server.port 8501
+streamlit run src/gui/streamlit_app.py --server.address 127.0.0.1 --server.port 8501
 
 # Intel Mac
 export DYLD_LIBRARY_PATH="/usr/local/lib:$DYLD_LIBRARY_PATH"
-streamlit run src/gui/streamlit_app.py --server.port 8501
+streamlit run src/gui/streamlit_app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 ### pyzbar 설치 실패

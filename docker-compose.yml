@@ -9,7 +9,7 @@ services:
     container_name: qr-streamlit
     command: streamlit run src/gui/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
     environment:
       - PORT=8501
     volumes:
@@ -26,8 +26,9 @@ services:
     container_name: qr-gradio
     command: python src/gui/gradio_app.py
     ports:
-      - "7860:7860"
+      - "127.0.0.1:7860:7860"
     environment:
+      - HOST=0.0.0.0  # 컨테이너 내부 바인드. 호스트에는 위 ports로 loopback만 공개
       - PORT=7860
     volumes:
       - ./src:/app/src
@@ -43,8 +44,9 @@ services:
     container_name: qr-dash
     command: python src/gui/dash_app.py
     ports:
-      - "8050:8050"
+      - "127.0.0.1:8050:8050"
     environment:
+      - HOST=0.0.0.0  # 컨테이너 내부 바인드. 호스트에는 위 ports로 loopback만 공개
       - PORT=8050
     volumes:
       - ./src:/app/src

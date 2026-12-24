@@ -11,8 +11,6 @@ sys.path.insert(0, str(project_root))
 
 import base64
 from io import BytesIO
-import threading
-import webbrowser
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from starlette.middleware.wsgi import WSGIMiddleware
@@ -21,6 +19,7 @@ from dash import Dash, dcc, html, Input, Output
 from PIL import Image
 from src.core.qr_reader import QRReader
 from src.core.url_validator import is_valid_url
+from src.core.browser_opener import enable_for_host, open_url_if_local
 import uvicorn
 import os
 import dash_bootstrap_components as dbc
@@ -125,11 +124,9 @@ def update_output(contents):
         
         url_div = ""
         if urls:
-            def _open():
-                webbrowser.open(urls[0])
-            threading.Thread(target=_open, daemon=True).start()
+            opened = open_url_if_local(urls[0])
             url_div = html.Div([
-                html.H5("🔗 자동 열린 URL:", className="mt-3"),
+                html.H5("🔗 자동 열린 URL:" if opened else "🔗 감지된 URL (클릭하여 열기):", className="mt-3"),
                 dbc.Button(
                     urls[0], 
                     href=urls[0], 
@@ -205,9 +202,12 @@ fastapi_app.mount("/dash/", WSGIMiddleware(dash_app.server))
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8050"))
+    # 외부 공개가 필요할 때만 HOST=0.0.0.0 (이 경우 서버측 브라우저 열기는 비활성화됨)
+    host = os.getenv("HOST", "127.0.0.1")
+    enable_for_host(host)
     uvicorn.run(
         fastapi_app,
-        host="0.0.0.0",
+        host=host,
         port=port,
     )
 

@@ -14,7 +14,6 @@ import io
 from PIL import Image
 from src.core.qr_reader import QRReader
 from src.core.url_validator import is_valid_url
-from src.core.browser_opener import open_url_async
 
 # 페이지 설정
 st.set_page_config(
@@ -102,10 +101,8 @@ with col2:
                     with col_url:
                         st.info(f"🔗 URL 감지됨: {data}")
                     with col_btn:
-                        if st.button(f"브라우저에서 열기", key=f"open_{i}"):
-                            st.balloons()
-                            open_url_async(data, delay=0.5)
-                            st.success("브라우저가 자동으로 열립니다.")
+                        # 서버가 아닌 사용자 브라우저에서 열리는 링크
+                        st.link_button("브라우저에서 열기", data)
                 else:
                     st.info("📄 일반 텍스트 데이터")
         elif uploaded_file:
